@@ -61,8 +61,8 @@ describe("Rectangle", () => {
 
         testCases.forEach(({p, a, av, expected}, index) => {
             it(`should calculate the correct tangential velocity for test case ${index + 1}`, () => {
-                testBody.angle = a;
-                testBody.angulerVelocity = av;
+                testBody.ang = a;
+                testBody.angVel = av;
                 testRect.position = p;
                 const tangentialVelocity = testRect.getTangentialVelocity(testBody);
                 expect(tangentialVelocity.x).toBeCloseTo(expected.x);
@@ -110,7 +110,7 @@ describe("Rectangle", () => {
 
         testCases.forEach(({p, a, expected}, index) => {
             it(`should calculate the correct arm for test case ${index + 1}`, () => {
-                testBody.angle = a;
+                testBody.ang = a;
                 testRect.position = p;
                 const arm = testRect.getArm(testBody);
                 expect(arm.x).toBeCloseTo(expected.x, 4);

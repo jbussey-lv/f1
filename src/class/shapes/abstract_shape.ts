@@ -34,11 +34,11 @@ export default abstract class AbstractShape{
 
     get arm(): Vec {
         return this.relativePositionUnrotated
-                   .rotateByAng(this.body.angle);
+                   .rotateByAng(this.body.ang);
     }
 
     get absoluteAngle(): number {
-        return this.body.angle + this.ang;
+        return this.body.ang + this.ang;
     }
 
     get absolutePosition(): Vec {
@@ -49,7 +49,7 @@ export default abstract class AbstractShape{
     get tangentialVelocity(): Vec {
         const arm = this.arm;
         return new Vec(-arm.y, arm.x) // Perpendicular vector
-            .multiply(this.body.angulerVelocity);
+            .multiply(this.body.angVel);
     }
 
     get absoluteVelocity(): Vec {

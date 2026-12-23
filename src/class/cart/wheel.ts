@@ -2,18 +2,21 @@ import Circle from "../shapes/circle";
 import Body from "../physics/body"
 import LeverArm from "../physics/lever-arm";
 import Vec from "../../vec";
+import { clamp, clampAbsolute } from "../../helper";
 
 export default class Wheel extends Circle{
 
     angVel: number               = 0;
-    engineMaxTorque: number      = 1000;
-    anchorSpringConstant: number = 100000;
+    engineMaxTorque: number      = 250;
+    anchorSpringConstant: number = 1000;
 
     engineLinked: boolean;
 
     _anchorPoint: Vec | null  = null;
     leverArm: LeverArm = LeverArm.zero();
     roadFrictionForceMag = 0;
+
+    maxAngVel = 500;
 
     constructor(
         body: Body, 
@@ -89,7 +92,7 @@ export default class Wheel extends Circle{
         const rollDist  = -1 * angDiff * this.radius;
 
         // update state
-        this.angVel = angVel;
+        this.angVel = clampAbsolute(angVel, this.maxAngVel)
         this.ang = ang
         this.anchorPoint = this.anchorPoint.addX(rollDist)
 

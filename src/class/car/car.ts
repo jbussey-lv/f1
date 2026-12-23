@@ -103,20 +103,20 @@ export class Car extends body{
             return new LeverArm(new Vec(0,0), new Vec(0,0));
         }
         // Apply steering force at the rear of the car
-        const displacement = new Vec(0, 2).rotateByAng(this.angle);
+        const displacement = new Vec(0, 2).rotateByAng(this.ang);
         const forceMagnitude = this.controller.steering * 500 * this.velocity.mag;
         return new LeverArm(
             displacement,
-            new Vec(0, forceMagnitude).rotateByAng(this.angle + Math.PI / 2)
+            new Vec(0, forceMagnitude).rotateByAng(this.ang + Math.PI / 2)
         )
     }
 
     getAngularDragLeverArm(): LeverArm {
-        const displacement = new Vec(0, 2).rotateByAng(this.angle);
-        const angularDragMagnitude = -10000 * this.angulerVelocity * Math.abs(this.angulerVelocity);
+        const displacement = new Vec(0, 2).rotateByAng(this.ang);
+        const angularDragMagnitude = -10000 * this.angVel * Math.abs(this.angVel);
         return new LeverArm(
             displacement,
-            new Vec(0, angularDragMagnitude).rotateByAng(this.angle + Math.PI / 2)
+            new Vec(0, angularDragMagnitude).rotateByAng(this.ang + Math.PI / 2)
         )
     }
 
@@ -153,7 +153,7 @@ export class Car extends body{
         // const location = this.position.clone().add(new Vec(this.dimensions.y * 0.25, 0));
         return new LeverArm(
             displacement,
-            new Vec(forceMagnitude, 0).rotateByAng(this.angle)
+            new Vec(forceMagnitude, 0).rotateByAng(this.ang)
         )
     }
 
