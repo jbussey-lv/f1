@@ -26,9 +26,17 @@ export class Cart extends body{
     backWheel = new Wheel(
         this,
         0.3,
-        new Vec(0,0),
-        1000,
+        new Vec(-0.6,0),
+        15,
         true
+    );
+
+    frontWheel = new Wheel(
+        this,
+        0.3,
+        new Vec(0.6,0),
+        15,
+        false
     );
 
     constructor(controller: Controller, position: Vec){
@@ -45,6 +53,10 @@ export class Cart extends body{
         this.backWheel.update(
             timeStep,
             this.throttle
+        );
+        this.frontWheel.update(
+            timeStep,
+            this.throttle
         )
     }
 
@@ -52,7 +64,8 @@ export class Cart extends body{
 
         return [
             this.chasis,
-            this.backWheel
+            this.backWheel,
+            this.frontWheel
         ]
     }
 
@@ -60,6 +73,7 @@ export class Cart extends body{
     get leverArms(): LeverArm[] {
         return [
             this.backWheel.leverArm,
+            this.frontWheel.leverArm
         ];
     }
 

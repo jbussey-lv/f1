@@ -1,3 +1,4 @@
+import { clampAbsolute } from "../../helper";
 import Vec from "../../vec";
 import Body from "../physics/body";
 
@@ -9,6 +10,7 @@ export default class World{
     minVelocity = 0.5;
     minLinearAcceleration = 0.06;
     gameSlowdown = 1;
+    maxAngVel = 15;
 
     constructor(bodies: Body[] = []){
         this.bodies = bodies;
@@ -40,14 +42,21 @@ export default class World{
 
         const linearAccel = totalForce.divide(body.mass);
 
-        body.velocity = body.velocity.addMultiple(linearAccel, timeStep);
-        body.position = body.position.addMultiple(body.velocity, timeStep);
+        const velocity = body.velocity.addMultiple(linearAccel, timeStep);
+        const position = body.position.addMultiple(velocity, timeStep);
+
+        body.velocity = velocity;
+        body.position = position;
     }
 
     updateBodyAngular(body: Body, totalTorque: number, timeStep: number){
-        const angularAccel    = totalTorque / body.momentOfInertia;
-        body.angulerVelocity += angularAccel * timeStep;
-        body.angle           += body.angulerVelocity * timeStep;
+
+        const angAccel = totalTorque / body.momentOfInertia;
+        const angVel   = body.angVel + angAccel * timeStep;
+        const ang      = body.ang + angVel * timeStep;
+
+        body.angVel    = clampAbsolute(angVel, this.maxAngVel);;
+        body.ang       = ang;   
     }
 
 }

@@ -1,7 +1,10 @@
 export function clamp(value: number, min: number, max: number) {
     return Math.max(min, Math.min(max, value));
 }
-
+export function clampAbsolute(value: number, max: number): number {
+    const maxAbsolute = Math.abs(max);
+    return clamp(value, -1 * maxAbsolute, maxAbsolute)
+}
 export function degreesToRadians(degrees: number) {
     return degrees * Math.PI / 180;
 }

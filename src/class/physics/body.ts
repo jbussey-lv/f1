@@ -7,8 +7,8 @@ export default abstract class Body {
 
     position = new Vec(0, 0);
     velocity = new Vec(0, 0);
-    _angle = 0; // in radians
-    angulerVelocity = 0; // in radians per second
+    _ang = 0; // in radians
+    angVel = 0; // in radians per second
     _mass: number | null = null; // in kg
     _momentOfInertia: number | null = null; // in kg*m^2
     id = crypto.randomUUID();
@@ -35,9 +35,9 @@ export default abstract class Body {
 
     getTangentialVelocity(position: Vec): Vec {
         const arm = this.getArm(position);
-        return arm.multiply(this.angulerVelocity)
+        return arm.multiply(this.angVel)
             .rotateByAng(Math.PI / 2)
-            .rotateByAng(this.angle);
+            .rotateByAng(this.ang);
     }
 
     getAbsoluteVelocity(position: Vec): Vec {
@@ -47,7 +47,7 @@ export default abstract class Body {
 
     getAbsolutePosition(position: Vec): Vec {
         const unrotatePosition = this.position.add(position);
-        const rotatedPosition = unrotatePosition.rotateByAng(this.angle);
+        const rotatedPosition = unrotatePosition.rotateByAng(this.ang);
         return rotatedPosition;
     }
 
@@ -95,16 +95,16 @@ export default abstract class Body {
         return totalMomentOfInertia;
     }  
 
-    get angleInDegrees(): number {
-        return this.angle * 180 / Math.PI;
+    get angDeg(): number {
+        return this.ang * 180 / Math.PI;
     }
 
-    get angle(): number {
-        return this._angle;
+    get ang(): number {
+        return this._ang;
     }
 
-    set angle(value) {
-        this._angle = mod(value, 2*Math.PI); // Keep angle within 0 to 2π
+    set ang(value) {
+        this._ang = mod(value, 2*Math.PI); // Keep angle within 0 to 2π
     }
 
     abstract update(timeStep: number): void;
