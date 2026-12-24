@@ -9,8 +9,8 @@ import Vec from "../../vec.ts";
 const svgNamespace = "http://www.w3.org/2000/svg";
 
 export default class View{
-    pixelsPerMeter: number = 100;
-    meterCenter: Vec = new Vec(0, 0);
+    pixelsPerMeter: number = 250;
+    meterCenter: Vec = new Vec(1, 1);
     world: World;
     svg: HTMLElement;
     constructor(world: World, svg: HTMLElement) {

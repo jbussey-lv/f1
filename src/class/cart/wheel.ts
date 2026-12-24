@@ -2,28 +2,25 @@ import Circle from "../shapes/circle";
 import Body from "../physics/body"
 import LeverArm from "../physics/lever-arm";
 import Vec from "../../vec";
-import { clamp, clampAbsolute } from "../../helper";
 
 export default class Wheel extends Circle{
 
     angVel: number               = 0;
-    engineMaxTorque: number      = 250;
-    anchorSpringConstant: number = 1000;
+    engineMaxTorque: number      = 1;
+    brakeMaxTorque: number       = 5;
+    engineLinked: boolean        = false;
+    brakeLinked: boolean         = false;
+    leverArm: LeverArm           = LeverArm.zero();
 
-    engineLinked: boolean;
-
-    _anchorPoint: Vec | null  = null;
-    leverArm: LeverArm = LeverArm.zero();
-    roadFrictionForceMag = 0;
-
-    maxAngVel = 500;
+    maxAngVel = 10;
 
     constructor(
         body: Body, 
         radius: number, 
         position: Vec, 
         mass: number,
-        engineLinked: boolean
+        engineLinked: boolean,
+        brakeLinked: boolean
     ){
         super(
             body,
@@ -32,75 +29,42 @@ export default class Wheel extends Circle{
             mass
         )
         this.engineLinked = engineLinked;
+        this.brakeLinked = brakeLinked;
     }
 
-    get anchorPoint(): Vec {
-        if(this._anchorPoint === null){
-            this._anchorPoint = this.absolutePosition;
-        }
-        return this._anchorPoint;
-    }
-
-    set anchorPoint(vector: Vec){
-        this._anchorPoint = vector;
-    }
-
-    get roadFrictionSpringMag(): number {
-        return this.anchorPoint.x - this.absolutePosition.x;
-    }
-
-    setRoadFrictionForceMag(): void {
-
-        const dampCoef = 8000;
-        const slipSpeed = this.slipSpeed;
-
-        const basicSpringFactor = this.roadFrictionSpringMag * this.anchorSpringConstant;
-        const dampingFactor = slipSpeed * dampCoef;
-
-        this.roadFrictionForceMag = basicSpringFactor + dampingFactor;
-    }
-
-    get roadFrictionTorque(){
-        return this.roadFrictionForceMag * this.radius
-    }
-
-    getEngineTorque(throttle: number): number {
+    getEngTorque(throttle: number): number {
         if(!this.engineLinked){return 0}
 
-        return throttle * this.engineMaxTorque
-               -this.angVel * 40;
+        const throttleTorque = -1 * throttle * this.engineMaxTorque;
+        const engineBraking = (-1 * this.angVel / this.maxAngVel) * this.engineMaxTorque;
+
+        return throttleTorque + engineBraking;
     }
 
-    get slipSpeed(): number {
-        const rollVelocity = this.angVel * this.radius;
-        const linearVelocity = this.absoluteVelocity.x;
-        return linearVelocity - rollVelocity;
+    getBrakeTorque(brake: number): number {
+        if(!this.brakeLinked){return 0}
+
+        return brake * this.brakeMaxTorque * -1 * Math.sign(this.angVel)
     }
 
-    update(timeStep: number, throttle: number): void {
+    update(timeStep: number, throttle: number, brake: number): void {
 
-        this.setRoadFrictionForceMag();
+        let angVel = this.angVel
 
-        const totalTorque = this.getEngineTorque(throttle)
-                          + this.roadFrictionTorque;
+        const engTorque     = this.getEngTorque(throttle);
+        const engAngAccel   = engTorque / this.momentOfInertia;
+        const engAngVel     = angVel + engAngAccel * timeStep;
 
-        // calculate values
-        const angAccel  = totalTorque / this.momentOfInertia;
-        const angVel    = this.angVel + angAccel * timeStep;
-        const angDiff   = angVel * timeStep;
-        const ang       = this.ang + angDiff;
-        const rollDist  = -1 * angDiff * this.radius;
+        const brakeTorque   = this.getBrakeTorque(brake);
+        const brakeAngAccel = brakeTorque / this.momentOfInertia;
+        const brakeAngVel   = engAngVel + brakeAngAccel * timeStep;
 
-        // update state
-        this.angVel = clampAbsolute(angVel, this.maxAngVel)
-        this.ang = ang
-        this.anchorPoint = this.anchorPoint.addX(rollDist)
+        // if braking would have flipped rotation direction, clamp to 0
+        this.angVel = Math.sign(engAngVel) !== Math.sign(brakeAngVel) ?
+                      0 :
+                      brakeAngVel;
 
-        // set leverArm
-        this.leverArm = new LeverArm(
-            this.position,
-            new Vec(this.roadFrictionForceMag,0)
-        )
+        this.ang        = this.ang + this.angVel * timeStep;
     }
 
     

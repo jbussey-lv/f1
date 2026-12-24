@@ -28,6 +28,7 @@ export class Cart extends body{
         0.3,
         new Vec(-0.6,0),
         15,
+        true,
         true
     );
 
@@ -36,6 +37,7 @@ export class Cart extends body{
         0.3,
         new Vec(0.6,0),
         15,
+        false,
         false
     );
 
@@ -46,17 +48,23 @@ export class Cart extends body{
     }
 
     get throttle(): number{
-        return this.controller.rightY;
+        return this.controller.r2;
+    }
+
+    get brake(): number{
+        return this.controller.l2;
     }
 
     update(timeStep: number){
         this.backWheel.update(
             timeStep,
-            this.throttle
+            this.throttle,
+            this.brake
         );
         this.frontWheel.update(
             timeStep,
-            this.throttle
+            this.throttle,
+            this.brake
         )
     }
 
