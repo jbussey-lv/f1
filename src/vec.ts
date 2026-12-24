@@ -56,6 +56,10 @@ export default class Vec {
         return Vec.unitFromAng(this.ang);
     }
 
+    setMag(mag: number): Vec {
+        return Vec.fromMagAndAng(mag, this.ang);
+    }
+
     add(v: Vec): Vec {
         return new Vec(this.x + v.x, this.y + v.y)
     }
