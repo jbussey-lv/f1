@@ -41,6 +41,10 @@ export default class Wheel extends Circle{
         return throttleTorque + engineBraking;
     }
 
+    getRoadTorque(): number {
+        return 0;
+    }
+
     getBrakeTorque(brake: number): number {
         if(!this.brakeLinked){return 0}
 
@@ -49,18 +53,17 @@ export default class Wheel extends Circle{
 
     update(timeStep: number, throttle: number, brake: number): void {
 
-        let angVel = this.angVel
-
-        const engTorque     = this.getEngTorque(throttle);
-        const engAngAccel   = engTorque / this.momentOfInertia;
-        const engAngVel     = angVel + engAngAccel * timeStep;
+        const eTorque       = this.getEngTorque(throttle);
+        const rTorque       = this.getRoadTorque();
+        const erAngAccel    = (eTorque + rTorque) / this.momentOfInertia;
+        const erAngVel      = this.angVel + erAngAccel * timeStep;
 
         const brakeTorque   = this.getBrakeTorque(brake);
         const brakeAngAccel = brakeTorque / this.momentOfInertia;
-        const brakeAngVel   = engAngVel + brakeAngAccel * timeStep;
+        const brakeAngVel   = erAngVel + brakeAngAccel * timeStep;
 
         // if braking would have flipped rotation direction, clamp to 0
-        this.angVel = Math.sign(engAngVel) !== Math.sign(brakeAngVel) ?
+        this.angVel = Math.sign(erAngVel) !== Math.sign(brakeAngVel) ?
                       0 :
                       brakeAngVel;
 
