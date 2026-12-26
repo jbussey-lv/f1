@@ -51,25 +51,27 @@ export default class Wheel extends Circle{
         return 0;
     }
 
-    getBrakeTorque(brake: number, angVel: number): number {
+    getBrakeTorque(brake: number): number {
         if(!this.brakeLinked){return 0}
 
-        return brake * this.brakeMaxTorque * -1 * Math.sign(angVel)
+        return brake * this.brakeMaxTorque * -1 * Math.sign(this.angVel)
     }
 
     update(timeStep: number, throttle: number, brake: number): void {
 
+        // addative torque
         const eTorque       = this.getEngTorque(throttle);
         const rTorque       = this.getRoadTorque();
         const erAngAccel    = (eTorque + rTorque) / this.momentOfInertia;
-        const erAngVel      = this.angVel + erAngAccel * timeStep;
+        this.angVel         += erAngAccel * timeStep;
 
-        const brakeTorque   = this.getBrakeTorque(brake, erAngVel);
+        // resistive torque
+        const brakeTorque   = this.getBrakeTorque(brake);
         const brakeAngAccel = brakeTorque / this.momentOfInertia;
-        const brakeAngVel   = erAngVel + brakeAngAccel * timeStep;
+        const brakeAngVel   = this.angVel + brakeAngAccel * timeStep;
 
-        // if braking would have flipped rotation direction, clamp to 0
-        this.angVel         = zeroIfSignsDiffer(erAngVel, brakeAngVel);
+        // if resistive would have flip rotation direction, clamp to 0
+        this.angVel         = zeroIfSignsDiffer(this.angVel, brakeAngVel);
         this.ang            = this.ang + this.angVel * timeStep;
     }
 
