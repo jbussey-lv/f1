@@ -17,3 +17,6 @@ export function cartesianRadiansToSvgDegrees(radians: number): number {
 export function mod(num: number, modulus: number): number {
     return ((num % modulus) + modulus) % modulus;
 }
+export function zeroIfSignsDiffer(base: number, target: number): number {
+    return Math.sign(base) === Math.sign(target) ? target : 0;
+}

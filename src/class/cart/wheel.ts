@@ -1,18 +1,24 @@
 import Circle from "../shapes/circle";
 import Body from "../physics/body"
 import LeverArm from "../physics/lever-arm";
+import { zeroIfSignsDiffer } from "../../helper";
 import Vec from "../../vec";
 
 export default class Wheel extends Circle{
 
     angVel: number               = 0;
-    engineMaxTorque: number      = 1;
-    brakeMaxTorque: number       = 5;
+    engineMaxTorque: number      = 4;
+    brakeMaxTorque: number       = 45;
+
+    bristleStiffness: number     = 1;
+    bristleLength: number        = 0;
+    frictionCoef: number         = 1;
+    
     engineLinked: boolean        = false;
     brakeLinked: boolean         = false;
     leverArm: LeverArm           = LeverArm.zero();
 
-    maxAngVel = 10;
+    maxAngVel = 30;
 
     constructor(
         body: Body, 
@@ -45,10 +51,10 @@ export default class Wheel extends Circle{
         return 0;
     }
 
-    getBrakeTorque(brake: number): number {
+    getBrakeTorque(brake: number, angVel: number): number {
         if(!this.brakeLinked){return 0}
 
-        return brake * this.brakeMaxTorque * -1 * Math.sign(this.angVel)
+        return brake * this.brakeMaxTorque * -1 * Math.sign(angVel)
     }
 
     update(timeStep: number, throttle: number, brake: number): void {
@@ -58,16 +64,13 @@ export default class Wheel extends Circle{
         const erAngAccel    = (eTorque + rTorque) / this.momentOfInertia;
         const erAngVel      = this.angVel + erAngAccel * timeStep;
 
-        const brakeTorque   = this.getBrakeTorque(brake);
+        const brakeTorque   = this.getBrakeTorque(brake, erAngVel);
         const brakeAngAccel = brakeTorque / this.momentOfInertia;
         const brakeAngVel   = erAngVel + brakeAngAccel * timeStep;
 
         // if braking would have flipped rotation direction, clamp to 0
-        this.angVel = Math.sign(erAngVel) !== Math.sign(brakeAngVel) ?
-                      0 :
-                      brakeAngVel;
-
-        this.ang        = this.ang + this.angVel * timeStep;
+        this.angVel         = zeroIfSignsDiffer(erAngVel, brakeAngVel);
+        this.ang            = this.ang + this.angVel * timeStep;
     }
 
     
