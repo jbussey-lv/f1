@@ -13,6 +13,7 @@ export default class View{
     meterCenter: Vec = new Vec(1, 1);
     world: World;
     svg: HTMLElement;
+    pixelPerNewton: number = 100;
     constructor(world: World, svg: HTMLElement) {
         this.world = world;
         this.svg = svg;
@@ -418,7 +419,7 @@ export default class View{
             }
             // Draw force vector
             const start = body.position.add(leverArm.displacement);
-            const end = start.add(leverArm.force.divide(2000)); // Scale down for visualization
+            const end = start.add(leverArm.force.divide(this.pixelPerNewton)); // Scale down for visualization
             this.addArrowViaMeterCoords(start, end, "red", 2);
 
         });

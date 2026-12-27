@@ -12,7 +12,7 @@ export default class Wheel extends Circle{
     frictionCoef: number         = 1;
 
     bristleStiffness: number     = 5;
-    bristleTip: Vec              = Vec.zero();
+    _bristleTip: Vec | null      = null;
     bristleDampingCoef: number   = 0.2;
     
     engineLinked: boolean        = false;
@@ -38,7 +38,17 @@ export default class Wheel extends Circle{
         this.cart = cart;
         this.engineLinked = engineLinked;
         this.brakeLinked = brakeLinked;
-        this.bristleTip = position;
+    }
+
+    get bristleTip(): Vec {
+        if(this._bristleTip === null){
+            this._bristleTip = this.absolutePosition
+        }
+        return this._bristleTip;
+    }
+
+    set bristleTip(position: Vec){
+        this._bristleTip = position;
     }
 
     get leverArm(): LeverArm{
@@ -50,9 +60,7 @@ export default class Wheel extends Circle{
 
     get force(): Vec{
 
-        return this.engineLinked ? 
-               Vec.fromXandY(2,0) : 
-               Vec.zero();
+        return this.bristleTip.subtract(this.absolutePosition);
     }
 
     getEngTorque(): number {
@@ -62,7 +70,7 @@ export default class Wheel extends Circle{
     }
 
     getRoadTorque(): number {
-        return 0;
+        return this.force.x * this.radius;
     }
 
     getBrakeTorque(brake: number): number {
@@ -87,7 +95,7 @@ export default class Wheel extends Circle{
         // if resistive would have flip rotation direction, clamp to 0
         this.angVel         = zeroIfSignsDiffer(this.angVel, brakeAngVel);
         const angleDiff     = this.angVel * timeStep;
-        this.ang            += this.angVel * timeStep;
+        this.ang            += angleDiff;
 
         this.bristleTip     = this.bristleTip.addX(-angleDiff * this.radius);
     }

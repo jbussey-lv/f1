@@ -19,7 +19,7 @@ export default class Cart extends body{
         this,
         this.width,
         this.height,
-        new Vec(0.6, 0),
+        new Vec(0, 0),
         this.chasisMass,
         0, 
         "lightblue"
@@ -28,7 +28,7 @@ export default class Cart extends body{
     backWheel = new Wheel(
         this,
         0.3,
-        new Vec(0,-0.2),
+        new Vec(-0.6, 0),
         15,
         true,
         true
@@ -37,7 +37,7 @@ export default class Cart extends body{
     frontWheel = new Wheel(
         this,
         0.3,
-        new Vec(1.2,0.4),
+        new Vec(0.6,0),
         15,
         false,
         true
@@ -58,7 +58,7 @@ export default class Cart extends body{
     }
 
     get wheels(): Wheel[]{
-        return [this.backWheel];
+        return [this.backWheel, this.frontWheel];
     }
 
     get avgWheelAngVel(): number{
