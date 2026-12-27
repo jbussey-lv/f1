@@ -17,8 +17,8 @@ export default class Vec {
     }
 
     static fromMagAndAng(mag: number, ang: number): Vec {
-        const x = mag * Math.sin(ang);
-        const y = mag * Math.cos(ang);
+        const x = mag * Math.cos(ang);
+        const y = mag * Math.sin(ang);
         return new Vec(x, y);
     }
 
@@ -28,6 +28,10 @@ export default class Vec {
 
     get ang(): number{
         return Math.atan2(this.y, this.x)
+    }
+
+    get angDeg(): number{
+        return this.ang * 180 / Math.PI;
     }
 
     get mag(): number{
