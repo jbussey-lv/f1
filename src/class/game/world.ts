@@ -45,8 +45,8 @@ export default class World{
         const velocity = body.velocity.addMultiple(linearAccel, timeStep);
         const position = body.position.addMultiple(velocity, timeStep);
 
-        // body.velocity = velocity;
-        // body.position = position;
+        body.velocity = velocity;
+        body.position = position;
     }
 
     updateBodyAngular(body: Body, totalTorque: number, timeStep: number){

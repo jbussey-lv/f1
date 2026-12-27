@@ -12,8 +12,8 @@ export default class Cart extends body{
     width: number           = 2;
     height: number          = 0.4;
     chasisMass              = 1500;
-    engineMaxTorque: number = 4;
-    engineMaxAngVel: number = 30;
+    engineMaxTorque: number = 10;
+    engineMaxAngVel: number = 20;
 
     chasis: Rectangle = new Rectangle(
         this,
@@ -61,7 +61,7 @@ export default class Cart extends body{
         return [this.backWheel, this.frontWheel];
     }
 
-    get avgWheelAngVel(): number{
+    get engAngVel(): number{
 
         const totAngVel = this.wheels.reduce(
             (sum, wheel) => sum + wheel.angVel,
@@ -74,16 +74,25 @@ export default class Cart extends body{
     get engTorque(): number {
 
         const throttleTorque = -1 * this.throttle * this.engineMaxTorque;
-        const engineBraking = (-1 * this.avgWheelAngVel / this.engineMaxAngVel) * this.engineMaxTorque;
+        const engineBraking = (-1 * this.engAngVel / this.engineMaxAngVel) * this.engineMaxTorque;
 
         return throttleTorque + engineBraking / this.wheels.length;
     }
 
     update(timeStep: number){
+        // read
+        const engTorque = this.engTorque;
+
+
+        // calculate
+
+
+        // write
         this.wheels.forEach(wheel => {
             wheel.update(
                 timeStep,
-                this.brake
+                this.brake,
+                engTorque
             );
         });
     }

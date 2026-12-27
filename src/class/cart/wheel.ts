@@ -1,23 +1,25 @@
 import Circle from "../shapes/circle";
 import Cart from "./cart"
 import LeverArm from "../physics/lever-arm";
-import { zeroIfSignsDiffer } from "../../helper";
+import { clampAbsolute, zeroIfSignsDiffer } from "../../helper";
 import Vec from "../../vec";
 
 export default class Wheel extends Circle{
 
     angVel: number               = 0;
-    brakeMaxTorque: number       = 45;
+    brakeMaxTorque: number       = 450;
 
-    frictionCoef: number         = 1;
+    frictionCoef: number         = 10;
 
-    bristleStiffness: number     = 5;
+    bristleStiffness: number     = 10000;
     _bristleTip: Vec | null      = null;
-    bristleDampingCoef: number   = 0.2;
+    _bristleForce: Vec           = Vec.zero();
+    bristleDampingCoef: number   = 600;
     
     engineLinked: boolean        = false;
     brakeLinked: boolean         = false;
 
+    maxAngVel: number = 50;
 
     cart: Cart;
 
@@ -54,23 +56,36 @@ export default class Wheel extends Circle{
     get leverArm(): LeverArm{
         return new LeverArm(
             this.arm,
-            this.force
+            this.bristleForce
         );
     }
 
-    get force(): Vec{
-
+    get bristleDisplacement(): Vec {
         return this.bristleTip.subtract(this.absolutePosition);
     }
 
-    getEngTorque(): number {
-        if(!this.engineLinked){return 0}
+    get scalarRelativeSlipVelocity(): number {
+        return this.angVel*this.radius;
+    }
 
-        return this.cart.engTorque;
+    get slipVelocity(): Vec {
+        return this.absoluteVelocity.addX(this.scalarRelativeSlipVelocity);
+    }
+
+    updateBristleForce() {
+
+        const d = this.bristleDisplacement; 
+
+        this._bristleForce = d.multiply(this.bristleStiffness)
+                .subtract(this.slipVelocity.multiply(this.bristleDampingCoef));
+    }
+
+    get bristleForce(): Vec{
+        return this._bristleForce;
     }
 
     getRoadTorque(): number {
-        return this.force.x * this.radius;
+        return this.bristleForce.x * this.radius;
     }
 
     getBrakeTorque(brake: number): number {
@@ -79,10 +94,12 @@ export default class Wheel extends Circle{
         return brake * this.brakeMaxTorque * -1 * Math.sign(this.angVel)
     }
 
-    update(timeStep: number, brake: number): void {
+    update(timeStep: number, brake: number, engTorque: number): void {
+
+        this.updateBristleForce();
 
         // addative torque
-        const eTorque       = this.getEngTorque();
+        const eTorque       = this.engineLinked ? engTorque : 0;
         const rTorque       = this.getRoadTorque();
         const erAngAccel    = (eTorque + rTorque) / this.momentOfInertia;
         this.angVel         += erAngAccel * timeStep;
@@ -94,6 +111,8 @@ export default class Wheel extends Circle{
 
         // if resistive would have flip rotation direction, clamp to 0
         this.angVel         = zeroIfSignsDiffer(this.angVel, brakeAngVel);
+        this.angVel = clampAbsolute(this.angVel, this.maxAngVel);
+        
         const angleDiff     = this.angVel * timeStep;
         this.ang            += angleDiff;
 
