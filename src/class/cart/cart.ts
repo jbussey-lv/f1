@@ -11,8 +11,8 @@ export default class Cart extends body{
     controller: Controller;
     width: number           = 2;
     height: number          = 0.4;
-    chasisMass              = 1500;
-    engineMaxTorque: number = 10;
+    chasisMass              = 700;
+    engineMaxTorque: number = 200;
     engineMaxAngVel: number = 20;
 
     chasis: Rectangle = new Rectangle(
@@ -82,7 +82,7 @@ export default class Cart extends body{
     update(timeStep: number){
         // read
         const engTorque = this.engTorque;
-
+        const normalForce = this.mass * 9.8
 
         // calculate
 
@@ -92,7 +92,8 @@ export default class Cart extends body{
             wheel.update(
                 timeStep,
                 this.brake,
-                engTorque
+                engTorque,
+                normalForce / this.wheels.length
             );
         });
     }
