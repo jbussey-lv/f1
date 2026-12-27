@@ -1,7 +1,7 @@
 import View from './class/game/view.ts'
 import World from './class/game/world.ts'
 import { Controller } from './class/game/controller.ts';
-import { Cart } from './class/cart/cart.ts';
+import Cart from './class/cart/cart.ts';
 import Vec from './vec.ts';
 
 

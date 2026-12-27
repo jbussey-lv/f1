@@ -6,18 +6,20 @@ import Rectangle from "../shapes/rectangle";
 import Wheel from "./wheel";
 import Vec from "../../vec";
 
-export class Cart extends body{
+export default class Cart extends body{
 
     controller: Controller;
-    width: number = 2;
-    height: number = 0.4;
-    chasisMass = 1500;
+    width: number           = 2;
+    height: number          = 0.4;
+    chasisMass              = 1500;
+    engineMaxTorque: number = 4;
+    engineMaxAngVel: number = 30;
 
     chasis: Rectangle = new Rectangle(
         this,
         this.width,
         this.height,
-        new Vec(0, 0),
+        new Vec(0.6, 0),
         this.chasisMass,
         0, 
         "lightblue"
@@ -26,7 +28,7 @@ export class Cart extends body{
     backWheel = new Wheel(
         this,
         0.3,
-        new Vec(-0.6,0),
+        new Vec(0,-0.2),
         15,
         true,
         true
@@ -35,10 +37,10 @@ export class Cart extends body{
     frontWheel = new Wheel(
         this,
         0.3,
-        new Vec(0.6,0),
+        new Vec(1.2,0.4),
         15,
         false,
-        false
+        true
     );
 
     constructor(controller: Controller, position: Vec){
@@ -55,34 +57,47 @@ export class Cart extends body{
         return this.controller.l2;
     }
 
-    update(timeStep: number){
-        this.backWheel.update(
-            timeStep,
-            this.throttle,
-            this.brake
-        );
-        this.frontWheel.update(
-            timeStep,
-            this.throttle,
-            this.brake
+    get wheels(): Wheel[]{
+        return [this.backWheel];
+    }
+
+    get avgWheelAngVel(): number{
+
+        const totAngVel = this.wheels.reduce(
+            (sum, wheel) => sum + wheel.angVel,
+            0
         )
+
+        return totAngVel / this.wheels.length;
+    }
+
+    get engTorque(): number {
+
+        const throttleTorque = -1 * this.throttle * this.engineMaxTorque;
+        const engineBraking = (-1 * this.avgWheelAngVel / this.engineMaxAngVel) * this.engineMaxTorque;
+
+        return throttleTorque + engineBraking / this.wheels.length;
+    }
+
+    update(timeStep: number){
+        this.wheels.forEach(wheel => {
+            wheel.update(
+                timeStep,
+                this.brake
+            );
+        });
     }
 
     get shapes(): Shape[] {
-
         return [
             this.chasis,
-            this.backWheel,
-            this.frontWheel
+            ...this.wheels
         ]
     }
 
 
     get leverArms(): LeverArm[] {
-        return [
-            this.backWheel.leverArm,
-            this.frontWheel.leverArm
-        ];
+        return this.wheels.map(wheel => wheel.leverArm)
     }
 
 }

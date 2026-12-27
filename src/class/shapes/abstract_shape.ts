@@ -32,18 +32,18 @@ export default abstract class AbstractShape{
         return this.position.subtract(this.body.com)
     }
 
-    get arm(): Vec {
+    get absolutePosition(): Vec {
         return this.relativePositionUnrotated
-                   .rotateByAng(this.body.ang);
+                   .rotateByAng(this.body.ang)
+                   .add(this.body.position);
+    }
+
+    get arm(): Vec {
+        return this.absolutePosition.subtract(this.body.position)
     }
 
     get absoluteAngle(): number {
         return this.body.ang + this.ang;
-    }
-
-    get absolutePosition(): Vec {
-        return this.arm
-                   .add(this.body.position); // Rotate around body's angle and translate to body's position
     }
 
     get tangentialVelocity(): Vec {

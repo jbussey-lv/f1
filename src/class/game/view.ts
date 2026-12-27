@@ -398,7 +398,7 @@ export default class View{
         });
         const bodyPositionInPixels = this.meterCoordsToPixelCoords(body.position);
         const rotateTransform = `${-1 * body.ang * 180 / Math.PI} ${bodyPositionInPixels.x} ${bodyPositionInPixels.y}`;
-        const translateTransform = `${body.position.x * this.pixelsPerMeter} ${-1 * body.position.y * this.pixelsPerMeter}`;
+        const translateTransform = `${(body.position.x - body.com.x) * this.pixelsPerMeter} ${-1 * (body.position.y - body.com.y) * this.pixelsPerMeter}`;
         group.setAttribute("transform", `rotate(${rotateTransform}) translate(${translateTransform})`);
 
         this.svg.appendChild(group);
