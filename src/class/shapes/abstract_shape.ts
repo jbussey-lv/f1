@@ -1,26 +1,22 @@
-import Body from "../physics/body";
 import { mod } from "../../helper";
 import Vec from "../../vec";
 
 export default abstract class AbstractShape{
-    body: Body;
     position: Vec;
     mass: number;
-    _angle: number;
+    _ang: number;
     color: string;
     id: string = crypto.randomUUID();
 
     constructor(
-        body: Body,
         position: Vec, // refers to its center
         mass: number,
         angle: number,
         color: string
     ){
-        this.body = body;
         this.position = position;
         this.mass = mass;
-        this._angle = angle;
+        this._ang = angle;
         this.color = color;
     }
 
@@ -28,40 +24,13 @@ export default abstract class AbstractShape{
 
     abstract get momentOfInertia(): number;
 
-    get relativePositionUnrotated(): Vec {
-        return this.position.subtract(this.body.com)
-    }
-
-    get absolutePosition(): Vec {
-        return this.relativePositionUnrotated
-                   .rotateByAng(this.body.ang)
-                   .add(this.body.position);
-    }
-
-    get arm(): Vec {
-        return this.absolutePosition.subtract(this.body.position)
-    }
-
-    get absoluteAngle(): number {
-        return this.body.ang + this.ang;
-    }
-
-    get tangentialVelocity(): Vec {
-        const arm = this.arm;
-        return new Vec(-arm.y, arm.x) // Perpendicular vector
-            .multiply(this.body.angVel);
-    }
-
-    get absoluteVelocity(): Vec {
-        return this.tangentialVelocity.add(this.body.velocity);
-    }
 
     get ang(): number {
-        return this._angle;
+        return this._ang;
     }
 
     set ang(val: number){
-        this._angle = mod(val, Math.PI * 2);
+        this._ang = mod(val, Math.PI * 2);
     }
      
 }

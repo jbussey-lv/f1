@@ -1,5 +1,4 @@
 import AbstractShape from "./abstract_shape";
-import Body from "../physics/body";
 import Vec from "../../vec";
 
 export default class Rectangle extends AbstractShape{
@@ -7,7 +6,6 @@ export default class Rectangle extends AbstractShape{
     height: number;
 
     constructor(
-        body: Body,
         width: number, // horizontal
         height: number, // vertical
         position: Vec, // refers to its center
@@ -16,7 +14,6 @@ export default class Rectangle extends AbstractShape{
         color: string = "blue"
     ){
         super(
-            body,
             position,
             mass,
             angle,

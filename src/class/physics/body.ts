@@ -13,6 +13,10 @@ export default abstract class Body {
     _momentOfInertia: number | null = null; // in kg*m^2
     id = crypto.randomUUID();
 
+    constructor(position: Vec) {
+        this.position = position;
+    }
+
     get mass(): number {
         if (this._mass === null) {
             this._mass = this.calculateMass();

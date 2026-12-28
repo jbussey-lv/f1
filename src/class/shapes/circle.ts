@@ -1,12 +1,10 @@
 import AbstractShape from "./abstract_shape";
-import Body from "../physics/body"
 import Vec from "../../vec";
 
 export default class Circle extends AbstractShape{
     radius: number;
 
     constructor(
-        body: Body,
         radius: number, // vertical
         position: Vec, // refers to its center
         mass: number,
@@ -14,7 +12,6 @@ export default class Circle extends AbstractShape{
         color: string = "blue"
     ){
         super(
-            body,
             position,
             mass,
             angle,
