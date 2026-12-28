@@ -12,7 +12,7 @@ import Vec from './vec.ts';
 
 const cart = new Cart(
   new Controller(),
-  new Vec(1, 0.3)
+  new Vec(1.5, 0.3)
 );
 
 

@@ -1,12 +1,12 @@
 import Circle from "../shapes/circle";
 import Vec from "../../vec";
-import { clampAbsolute } from "../../helper";
+import { clampAbsolute, zeroIfSignsDiffer } from "../../helper";
 
 export default class Wheel extends Circle{
 
     // fixed
     static radius: number = 0.3;
-    static mass: number = 5;
+    static mass: number = 1.0;
     engineLinked: boolean;
     brakeLinked: boolean;
 
@@ -34,15 +34,39 @@ export default class Wheel extends Circle{
         this.brakeLinked = brakeLinked;
     }
 
-    update(timeStep: number, normalForce: number, engTorq: number, brake: number){
+    get bristleTorque(): number {
+        return this.bristleForce * this.radius;
+    }
+
+    update(timeStep: number, normalForce: number, engTorq: number, engBrake: number, brake: number){
         const maxStaticFrictionForceMag = this.getMaxStaticFrictionForceMag(normalForce);
-        const rollDistance = this.rollDistance(timeStep);
+        const rollDistance = this.getRollDistance(timeStep);
 
         this.updateBristleDisplacement(rollDistance, maxStaticFrictionForceMag);
         this.updateBristleForce();
 
-        this.angVel = 0.1
-        this.ang += this.angVel;
+        const bristleTorq = this.bristleDisplacement * 0.01
+
+        const torq = engTorq + engBrake + bristleTorq;
+
+        const angAcc = torq / this.momentOfInertia
+
+        this.angVel += angAcc * timeStep;
+        this.ang += this.angVel * timeStep
+
+        console.log(this.ang * 180 / Math.PI);
+
+        // // addative
+        // const additiveTorq = engTorq;// + this.bristleTorque
+
+        // // resistive
+        // const resistiveTorq = engBrake;
+
+        // const angVelAdditive = this.angVel + additiveTorq / this.momentOfInertia;
+        // const angVelresistive = angVelAdditive + resistiveTorq / this.momentOfInertia;
+
+        // this.angVel = zeroIfSignsDiffer(angVelAdditive, angVelresistive);
+        // this.ang += this.angVel;
     }
 
     updateBristleDisplacement(rollDistance: number, maxForceMag: number){
@@ -63,8 +87,8 @@ export default class Wheel extends Circle{
         return normalForce * this.muStatic;
     }
 
-    rollDistance(timestep: number): number{
-        return -1 * this.angVel * this.angVel * timestep;
+    getRollDistance(timestep: number): number{
+        return -1 * this.angVel * timestep;
     }
 
 

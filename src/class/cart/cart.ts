@@ -9,12 +9,14 @@ import Vec from "../../vec";
 export default class Cart extends body{
 
     controller: Controller;
-    width: number           = 2;
+    width: number           = 3;
     height: number          = 0.4;
-    chasisMass: number      = 700;
-    engineMaxTorque: number = 200;
-    engineMaxAngVel: number = 20;
+    chasisMass: number      = 1000;
+    engineMaxTorque: number = 1.0;
+    engineMaxAngVel: number = Math.PI * 2;
     g: number               = 9.8;
+
+    lastTime = 0;
 
     constructor(controller: Controller, position: Vec){
         super(position);
@@ -22,11 +24,11 @@ export default class Cart extends body{
     }
 
     get throttle(): number {
-        return this.controller.r1;
+        return this.controller.r2;
     }
 
     get brake(): number {
-        return this.controller.l1;
+        return this.controller.l2;
     }
 
     chasis: Rectangle = new Rectangle(
@@ -39,18 +41,18 @@ export default class Cart extends body{
     );
 
     backWheel = new Wheel(
-        new Vec(-0.6, 0),
+        new Vec(-1.0, 0),
         true,
         true
     );
 
     frontWheel = new Wheel(
-        new Vec(0.6,0),
+        new Vec(1.0,0),
         true,
         true
     );
 
-    wheels = [this.backWheel, this.frontWheel];
+    wheels = [this.backWheel];
 
     get shapes(): Shape[] {
         return [
@@ -70,26 +72,35 @@ export default class Cart extends body{
         });
     }
 
+    get drivenWheels(): Wheel[] {
+        return this.wheels.filter(wheel => wheel.engineLinked)
+    }
+
     get engAngVel(): number {
-        let totalAngVel = 0;
-        let drivenWheelCount = 0;
 
-        this.wheels.forEach(wheel => {
-            if(wheel.engineLinked){
-                totalAngVel += wheel.angVel;
-                drivenWheelCount += 1;
-            }
-        });
+        const totalAngVel = this.drivenWheels.reduce(
+            (sum, wheel) => sum += wheel.angVel,
+            0
+        );
 
-        return totalAngVel / drivenWheelCount;
+        return totalAngVel / this.drivenWheels.length;
     }
 
     get perWheelEngTorq(): number {
 
         const throttleTorque = this.throttle * this.engineMaxTorque;
-        const engineBraking = (this.engAngVel / this.engineMaxAngVel) * this.engineMaxTorque;
+        
+        return throttleTorque / this.drivenWheels.length;
+    }
 
-        return (throttleTorque - engineBraking) / this.wheels.length;
+    get perWheelEngineBreaking(): number {
+
+        const proportionOfMaxAngVel = this.engAngVel / this.engineMaxAngVel;
+
+        const engineBrakingTorque = -1 * proportionOfMaxAngVel
+                                       * this.engineMaxTorque;
+
+        return engineBrakingTorque / this.wheels.length;
     }
 
     get perWheelNormalForce(): number {
@@ -97,8 +108,10 @@ export default class Cart extends body{
     }
 
     update(timeStep: number): void {
+        console.log(new Date().toISOString().slice(11, 23));
 
         const perWheelEngTorq = this.perWheelEngTorq;
+        const perWheelEngBrake = this.perWheelEngineBreaking;
         const perWheelNormalForce = this.perWheelNormalForce;
         const brake = this.brake;
 
@@ -107,6 +120,7 @@ export default class Cart extends body{
                 timeStep,
                 perWheelNormalForce,
                 perWheelEngTorq,
+                perWheelEngBrake,
                 brake
             );
         })

@@ -13,7 +13,7 @@ export default class View{
     meterCenter: Vec = new Vec(1, 1);
     world: World;
     svg: HTMLElement;
-    pixelPerNewton: number = 1;
+    pixelPerNewton: number = 0.0001;
     constructor(world: World, svg: HTMLElement) {
         this.world = world;
         this.svg = svg;
